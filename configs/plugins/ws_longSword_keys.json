@@ -1,0 +1,16 @@
+{
+  "ButtonA": "Space",
+  "ButtonB": "RightMouse",
+  "ButtonX": "E",
+  "ButtonY": "LeftMouse",
+  "IaiKey": "None",
+  "LeftStickClick": "None",
+  "LeftStickDown": "S",
+  "LeftStickLeft": "A",
+  "LeftStickRight": "D",
+  "LeftStickUp": "W",
+  "LeftTrigger": "C",
+  "MouseButton4": "Mouse4",
+  "RightShoulder": "LeftShift",
+  "RightTrigger": "R"
+}

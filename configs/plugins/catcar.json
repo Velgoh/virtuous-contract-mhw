@@ -1,0 +1,8 @@
+{
+  "healthCap": true,
+  "staminaCap": true,
+  "felyneFood": true,
+  "longSword": true,
+  "dualBlades": true,
+  "insectGlaive": true
+}

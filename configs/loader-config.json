@@ -1,0 +1,19 @@
+{
+    "logfile": false,
+    "logcmd": true,
+    "logLevel": "ERROR",
+    "outputEveryPath": false,
+    "enablePluginLoader": true,
+    "SPL": {
+        "PreloadDLLs": [
+            "dinput8.dll",
+            "dxgi.dll"
+        ],
+        "ImGuiRenderingEnabled": true,
+        "PrimitiveRenderingEnabled": true,
+        "MenuKey": "F9",
+        "KeyboardNavigation": false,
+        "FontScale": 1.0,
+        "WindowTransparency": 1.0
+    }
+}

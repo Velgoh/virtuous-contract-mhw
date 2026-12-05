@@ -8,11 +8,12 @@
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <AssemblyName>SimpleQuestCompleteSPL</AssemblyName>
     <RootNamespace>SimpleQuestCompleteSPL</RootNamespace>
+    <MhwDir Condition="'$(MhwDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Monster Hunter World</MhwDir>
   </PropertyGroup>
 
   <ItemGroup>
     <Reference Include="SharpPluginLoader.Core">
-      <HintPath>C:\Program Files (x86)\Steam\steamapps\common\Monster Hunter World\nativePC\plugins\CSharp\Loader\SharpPluginLoader.Core.dll</HintPath>
+      <HintPath>$(MhwDir)\nativePC\plugins\CSharp\Loader\SharpPluginLoader.Core.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>

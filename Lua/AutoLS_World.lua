@@ -5,7 +5,7 @@
 local CONFIG = {
     enabled = true,
     edition = "LEGIT",
-    version = "0.2.2-AutoDefenseR16",
+    version = "0.2.2-AutoDefenseR17",
     show_startup_message = true,
     debug_log = true,
 
@@ -452,14 +452,14 @@ local function is_ls_zero_damage_contact(hit_info, source)
         return false, nil
     end
 
-    -- 39 = Velkhana frost mist/telegraph (0-dmg); wait for the real damaging hit
-    if reaction_a == 7 or reaction_a == 37 or reaction_a == 39 then
+    -- 4 = wind/aura flinch (0% ISS rate on sf=132096), 39 = Velkhana frost mist/telegraph; wait for real hits
+    if reaction_a == 4 or reaction_a == 7 or reaction_a == 37 or reaction_a == 39 then
         return false, "REACT_" .. tostring(reaction_a) .. "_" .. tostring(reaction_b),
             hit_data, source_flags, reaction_a, reaction_b, force_a, force_b, force_c
     end
 
-    local has_reaction = (type(reaction_a) == "number" and reaction_a > 0 and reaction_a <= 64 and reaction_a ~= 7 and reaction_a ~= 37 and reaction_a ~= 39)
-        or (type(reaction_b) == "number" and reaction_b > 0 and reaction_b <= 64 and reaction_a ~= 7 and reaction_a ~= 37 and reaction_a ~= 39)
+    local has_reaction = (type(reaction_a) == "number" and reaction_a > 0 and reaction_a <= 64 and reaction_a ~= 4 and reaction_a ~= 7 and reaction_a ~= 37 and reaction_a ~= 39)
+        or (type(reaction_b) == "number" and reaction_b > 0 and reaction_b <= 64 and reaction_a ~= 4 and reaction_a ~= 7 and reaction_a ~= 37 and reaction_a ~= 39)
     if has_reaction then
         return true
     end
@@ -1026,10 +1026,10 @@ local function commit_real_damage(registers, require_positive)
             skip_reason = "NO_HITDATA"
         elseif sf == 1024 and ra == 7 and rb == 6 then
             skip_reason = "EFFLUVIUM"
-        elseif ra == 7 or ra == 37 or ra == 39 then
+        elseif ra == 4 or ra == 7 or ra == 37 or ra == 39 then
             skip_reason = "REACT_" .. tostring(ra) .. "_" .. tostring(rb)
-        elseif not ((type(ra) == "number" and ra > 0 and ra <= 64 and ra ~= 7 and ra ~= 37 and ra ~= 39)
-            or (type(rb) == "number" and rb > 0 and rb <= 64 and ra ~= 7 and ra ~= 37 and ra ~= 39))
+        elseif not ((type(ra) == "number" and ra > 0 and ra <= 64 and ra ~= 4 and ra ~= 7 and ra ~= 37 and ra ~= 39)
+            or (type(rb) == "number" and rb > 0 and rb <= 64 and ra ~= 4 and ra ~= 7 and ra ~= 37 and ra ~= 39))
         then
             skip_reason = "REACT_INVALID"
         elseif not is_ls and not in_mon then
@@ -2085,7 +2085,7 @@ local function run_reaction(reaction, action_target, weapon_type, bow_action_id)
         clear_armed(true)
         if not state.fault_reported then
             state.fault_reported = true
-            notify("desativado: erro ao executar a acao.")
+            notify("disabled: failed to execute action.")
         end
 
         return false
@@ -4413,7 +4413,7 @@ function on_init()
     bow_defense.release("scene_changed")
 
     if not lance_memory.bootstrap() then
-        notify("AutoDefenseR15: instale a LuaEngine.dll deste pacote; Lance automatica indisponivel.")
+        notify("AutoDefenseR17: install this pack's LuaEngine.dll; memory reader unavailable.")
     end
 
     lance_reset()
@@ -4462,6 +4462,19 @@ function on_init()
         InstallHook, FORCED_DAMAGE_HOOK_ADDRESS, AutoLS_ForcedDamageHook)
     if not forced_hook_ok then
         notify("forced-damage hook failed: " .. tostring(forced_hook_error))
+    end
+
+    if type(io) == "table" and type(io.open) == "function" and type(os) == "table" and type(os.rename) == "function" then
+        pcall(function()
+            local f = io.open(ISS_LOG_PATH, "rb")
+            if not f then return end
+            local sz = f:seek("end")
+            f:close()
+            if type(sz) == "number" and sz > 2097152 then
+                if type(os.remove) == "function" then os.remove(ISS_LOG_PATH .. ".old") end
+                os.rename(ISS_LOG_PATH, ISS_LOG_PATH .. ".old")
+            end
+        end)
     end
 
     iss_log("INIT", string.format("long_sword=%s edition=%s version=%s",
@@ -4516,7 +4529,7 @@ function on_time()
         reset_foresight_debounce()
         if not state.fault_reported then
             state.fault_reported = true
-            notify("Defesa automatica desativada por seguranca: " .. tostring(err))
+            notify("Auto-defense disabled for safety: " .. tostring(err))
         end
 
     end
